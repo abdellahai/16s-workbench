@@ -1,0 +1,40 @@
+name: Build Cross-Platform Offline Installers (Win + Mac + Linux)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform_name: windows
+          - os: macos-latest
+            platform_name: macos
+          - os: ubuntu-latest
+            platform_name: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build Windows Offline Installer (.exe)
+        if: matrix.platform_name == 'windows'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build_offline_usb.ps1
+      - name: Build macOS / Linux Offline Installer (.dmg / .AppImage)
+        if: matrix.platform_name != 'windows'
+        shell: bash
+        run: bash scripts/build_offline_usb.sh
+      - name: Upload Double-Click Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Microbiome-16S-Workbench-${{ matrix.platform_name }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.deb

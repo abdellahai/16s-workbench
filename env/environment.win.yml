@@ -1,0 +1,56 @@
+name: microbiome2026
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  # Core Unix / Bash & Bioinformatics CLI (Windows MSYS2 + cross-platform tools)
+  - m2-bash
+  - m2-coreutils
+  - m2-gawk
+  - m2-sed
+  - m2-grep
+  - m2-findutils
+  - fastqc
+  - trimmomatic
+  - multiqc
+  # Full Python 3.11 + Bioinformatics, Data Viz, Graph & ML Stack
+  - python=3.11.*
+  - pip
+  - ipython
+  - jupyterlab
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - statsmodels
+  - matplotlib
+  - seaborn
+  - plotly
+  - biopython
+  - scikit-bio
+  - biom-format
+  - networkx
+  - umap-learn
+  - python-igraph
+  # Full R 4.4 + CRAN Stack (Bioconductor packages installed via BiocManager Windows binaries in install_r_extras.R)
+  - r-base=4.4.*
+  - r-biocmanager
+  - r-rcppparallel=5.1.9
+  - r-cvxr<1.8
+  - r-reformulas
+  - r-tidyverse
+  - r-vegan
+  - r-phangorn
+  - r-ape
+  - r-picante
+  - r-upsetr
+  - r-venndiagram
+  - r-igraph
+  - r-ggraph
+  - r-randomforest
+  - r-proc
+  - r-ggpubr
+  - r-patchwork
+  - r-viridis
+  - r-pheatmap

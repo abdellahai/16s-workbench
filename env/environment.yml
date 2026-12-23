@@ -1,0 +1,69 @@
+name: microbiome2026
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  # Core Unix / Bash & Bioinformatics CLI
+  - bash
+  - coreutils
+  - gawk
+  - sed
+  - grep
+  - fastqc
+  - fastp
+  - trimmomatic
+  - multiqc
+  - vsearch
+  - mafft
+  - fasttree
+  - iqtree
+  - picrust2
+  # Full Python 3.11 + Bioinformatics, Data Viz, Graph & ML Stack
+  - python=3.11.*
+  - pip
+  - ipython
+  - jupyterlab
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - statsmodels
+  - matplotlib
+  - seaborn
+  - plotly
+  - biopython
+  - scikit-bio
+  - biom-format
+  - networkx
+  - umap-learn
+  - python-igraph
+  # Full R 4.4 + Bioconductor 16S / Phylogeny / Core-Pan / Diff Abund / Post-16S Stack
+  - r-base=4.4.*
+  - r-rcppparallel=5.1.9
+  - r-cvxr<1.8
+  - r-reformulas
+  - bioconductor-dada2
+  - bioconductor-decipher
+  - bioconductor-phyloseq
+  - bioconductor-microbiome
+  - bioconductor-deseq2
+  - bioconductor-aldex2
+  - bioconductor-ancombc
+  - bioconductor-ggtree
+  - bioconductor-complexheatmap
+  - r-tidyverse
+  - r-vegan
+  - r-phangorn
+  - r-ape
+  - r-picante
+  - r-upsetr
+  - r-venndiagram
+  - r-igraph
+  - r-ggraph
+  - r-randomforest
+  - r-proc
+  - r-ggpubr
+  - r-patchwork
+  - r-viridis
+  - r-pheatmap

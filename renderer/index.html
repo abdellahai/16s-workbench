@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Microbiome Days 2026 — Connected Linux + R + Python IDE Workbench</title>
+<link rel="stylesheet" href="../node_modules/xterm/css/xterm.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height:100%; font-family: system-ui, -apple-system, sans-serif; background:#0F172A; color:#E2E8F0; overflow:hidden; }
+  .app { display:grid; grid-template-rows: 52px 1fr; height:100vh; }
+  header { background:#5B1224; display:flex; align-items:center; justify-content:space-between; padding:0 14px; gap:10px; border-bottom:1px solid #334155; }
+  header h1 { margin:0; font-size:0.98rem; font-weight:800; color:#FFF; }
+  .cwd-bar { display:flex; align-items:center; gap:6px; flex:1; max-width:660px; }
+  .cwd-bar input { flex:1; background:#1E293B; color:#F8FAFC; border:1px solid #475569; border-radius:6px; padding:6px 10px; font-family:monospace; font-size:0.82rem; }
+  button { background:#0F766E; color:#FFF; border:none; border-radius:6px; padding:6px 11px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+  button.sec { background:#334155; }
+  button.danger { background:#B91C1C; }
+  .workspace { display:grid; grid-template-columns: 235px 1fr 460px; height:calc(100vh - 52px); }
+  .sidebar { background:#111827; border-right:1px solid #1E293B; display:flex; flex-direction:column; padding:10px; overflow:hidden; }
+  .sidebar h2 { margin:0 0 8px; font-size:0.78rem; text-transform:uppercase; color:#94A3B8; letter-spacing:0.05em; }
+  .tree { flex:1; overflow-y:auto; font-family:monospace; font-size:0.79rem; }
+  .tree-item { padding:4px 6px; border-radius:4px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tree-item:hover { background:#1E293B; }
+  .tree-item.dir { color:#38BDF8; font-weight:700; }
+  .center { display:flex; flex-direction:column; border-right:1px solid #1E293B; overflow:hidden; }
+  .tabs { display:flex; background:#1E293B; padding:6px 10px 0; gap:6px; }
+  .tab { background:#0F172A; color:#94A3B8; border-radius:6px 6px 0 0; padding:8px 13px; font-size:0.81rem; font-weight:700; cursor:pointer; }
+  .tab.active { background:#161421; color:#FFFFFF; border-top:2px solid #14B8A6; }
+  .pane { display:none; flex:1; flex-direction:column; padding:10px; background:#161421; overflow:hidden; }
+  .pane.active { display:flex; }
+  .toolbar { display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .toolbar input { background:#0F172A; color:#F8FAFC; border:1px solid #334155; border-radius:5px; padding:5px 8px; font-family:monospace; font-size:0.8rem; width:190px; }
+  textarea.editor { flex:1; width:100%; background:#0B1020; color:#E2E8F0; border:1px solid #334155; border-radius:6px; padding:10px; font-family:monospace; font-size:0.86rem; line-height:1.48; resize:none; outline:none; }
+  #xterm-container { flex:1; background:#0B1020; border-radius:6px; padding:6px; }
+
+  /* Right RStudio-style Viewer Column */
+  .output-col { background:#0B1120; display:flex; flex-direction:column; overflow:hidden; }
+  .out-tabs { display:flex; background:#1E293B; padding:6px 8px 0; gap:5px; }
+  .out-tab { background:#0F172A; color:#94A3B8; border-radius:6px 6px 0 0; padding:7px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; }
+  .out-tab.active { background:#0B1120; color:#FFFFFF; border-top:2px solid #F59E0B; }
+  .out-pane { display:none; flex:1; flex-direction:column; padding:10px; overflow:hidden; }
+  .out-pane.active { display:flex; }
+  .console { flex:1; background:#020617; color:#A7F3D0; border:1px solid #1E293B; border-radius:6px; padding:9px; font-family:monospace; font-size:0.78rem; overflow-y:auto; white-space:pre-wrap; }
+  .plots { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  .plot-card { background:#FFFFFF; color:#0F172A; border-radius:6px; padding:8px; }
+  .plot-card img { width:100%; height:auto; display:block; border-radius:4px; cursor:zoom-in; }
+  .plot-name { font-size:0.76rem; font-weight:700; margin-top:4px; display:flex; justify-content:space-between; }
+
+  /* Interactive RStudio Data Table */
+  .tbl-bar { display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .tbl-bar input { flex:1; min-width:120px; background:#1E293B; color:#FFF; border:1px solid #475569; border-radius:5px; padding:5px 8px; font-size:0.78rem; }
+  .tbl-meta { font-size:0.74rem; color:#94A3B8; }
+  .tbl-scroll { flex:1; overflow:auto; border:1px solid #334155; border-radius:6px; background:#0F172A; }
+  table.data-grid { width:100%; border-collapse:collapse; font-size:0.77rem; font-family:ui-monospace, monospace; }
+  table.data-grid th { background:#1E293B; color:#38BDF8; position:sticky; top:0; padding:6px 8px; text-align:left; border-bottom:1px solid #475569; cursor:pointer; white-space:nowrap; user-select:none; }
+  table.data-grid th:hover { background:#334155; }
+  table.data-grid td { padding:5px 8px; border-bottom:1px solid #1E293B; white-space:nowrap; color:#E2E8F0; }
+  table.data-grid tbody tr:nth-child(even) { background:#111827; }
+  table.data-grid tbody tr:hover { background:#1E3A5F; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Microbiome Days 2026 · 16S IDE Workbench</h1>
+    <div class="cwd-bar">
+      <span style="font-size:0.76rem;opacity:0.85;">Working Dir:</span>
+      <input id="cwd-input" type="text">
+      <button id="btn-set-cwd" class="sec">Set</button>
+      <button id="btn-browse-cwd">Browse Folder</button>
+    </div>
+    <span id="runtime-badge" style="font-size:0.75rem;background:#0F766E;padding:4px 9px;border-radius:999px;font-weight:700;">Connected</span>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar">
+      <h2>Working Folder Explorer</h2>
+      <div style="display:flex;gap:5px;margin-bottom:8px;">
+        <button id="btn-new-dir" class="sec" style="flex:1;">+ Folder</button>
+        <button id="btn-import" class="sec" style="flex:1;">+ Import</button>
+        <button id="btn-refresh-tree" class="sec">&#8635;</button>
+      </div>
+      <div class="tree" id="file-tree"></div>
+    </aside>
+    <section class="center">
+      <div class="tabs">
+        <div class="tab active" data-tab="cli">Unix / Bash CLI</div>
+        <div class="tab" data-tab="r">R 4.4 IDE</div>
+        <div class="tab" data-tab="py">Python 3.11 IDE</div>
+      </div>
+      <div id="pane-cli" class="pane active"><div id="xterm-container"></div></div>
+      <div id="pane-r" class="pane">
+        <div class="toolbar">
+          <input id="r-filename" value="scripts/untitled.R">
+          <button id="btn-r-save" class="sec">Save</button>
+          <button id="btn-r-run-sel">Run Line/Selection</button>
+          <button id="btn-r-run-all">Run Script</button>
+          <button id="btn-r-stop" class="danger">Stop</button>
+        </div>
+        <textarea id="r-editor" class="editor" placeholder="# Blank R 4.4 Editor — type commands line by line (Ctrl+Enter)&#10;# Use View(df) to inspect any data frame in the interactive Data Table tab.&#10;# Bare plot() and ggsave() render automatically in the Plots tab."></textarea>
+      </div>
+      <div id="pane-py" class="pane">
+        <div class="toolbar">
+          <input id="py-filename" value="scripts/untitled.py">
+          <button id="btn-py-save" class="sec">Save</button>
+          <button id="btn-py-run-sel">Run Line/Selection</button>
+          <button id="btn-py-run-all">Run Script</button>
+          <button id="btn-py-stop" class="danger">Stop</button>
+        </div>
+        <textarea id="py-editor" class="editor" placeholder="# Blank Python 3.11 Editor — type commands line by line (Ctrl+Enter)&#10;# Use display(df) to inspect any DataFrame in the interactive Data Table tab."></textarea>
+      </div>
+    </section>
+    <aside class="output-col">
+      <div class="out-tabs">
+        <div class="out-tab active" data-out="console">Console</div>
+        <div class="out-tab" data-out="plots">Plots (<span id="plot-count">0</span>)</div>
+        <div class="out-tab" data-out="table">Data Table</div>
+      </div>
+      <div id="out-console-pane" class="out-pane active">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button id="btn-clear-out" class="sec" style="padding:3px 8px;">Clear Console</button></div>
+        <div class="console" id="out-console">Ready. Click any CSV/TSV file or call View(df) / display(df) to inspect interactive tables.</div>
+      </div>
+      <div id="out-plots-pane" class="out-pane">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button id="btn-refresh-plots" class="sec" style="padding:3px 8px;">Refresh Plots</button></div>
+        <div class="plots" id="out-plots"></div>
+      </div>
+      <div id="out-table-pane" class="out-pane">
+        <div class="tbl-bar">
+          <input id="tbl-search" type="text" placeholder="Filter rows (search any column)...">
+          <span class="tbl-meta" id="tbl-meta">No table loaded</span>
+        </div>
+        <div class="tbl-scroll" id="tbl-wrap"><div style="padding:14px;color:#94A3B8;font-size:0.8rem;">Click any <code>.csv</code> / <code>.tsv</code> file in the File Explorer or run <code>View(df)</code> in R / <code>display(df)</code> in Python.</div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script src="../node_modules/xterm/lib/xterm.js"></script>
+<script src="../node_modules/xterm-addon-fit/lib/xterm-addon-fit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

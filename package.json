@@ -1,0 +1,83 @@
+{
+  "name": "microbiome-days-2026-16s-workbench",
+  "productName": "Microbiome Days 2026 \u2014 16S Workbench",
+  "version": "2.0.0",
+  "description": "Cross-platform offline 16S microbiome bioinformatics workbench with native Unix/Bash CLI, R 4.4 IDE, Python 3.11 IDE, live plot capture, DADA2, alignment/phylogeny, core/pan-microbiome, differential abundance, and PICRUSt2 functional prediction.",
+  "main": "electron/main.js",
+  "homepage": "https://um6ss.ma",
+  "author": "MedPerOne Laboratory (UM6SS) & American Society for Microbiology (ASM) <medperone@um6ss.ma>",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "rebuild-pty": "electron-rebuild -f -w node-pty",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage deb"
+  },
+  "dependencies": {
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0"
+  },
+  "optionalDependencies": {
+    "node-pty": "^1.0.0"
+  },
+  "devDependencies": {
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3",
+    "@electron/rebuild": "^3.6.0"
+  },
+  "build": {
+    "appId": "ma.um6ss.medperone.microbiome16sworkbench",
+    "productName": "Microbiome Days 2026 16S Workbench",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "data",
+        "to": "data"
+      },
+      {
+        "from": "env",
+        "to": "env"
+      },
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "category": "Science",
+      "maintainer": "MedPerOne Laboratory (UM6SS) <medperone@um6ss.ma>",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  }
+}

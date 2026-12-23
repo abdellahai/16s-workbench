@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Microbiome Days 2026 — 16S Workbench
+Comment=Offline Cross-Platform 16S Workbench (Bash + R 4.4 + Python 3.11)
+Exec=bash -c 'cd "$(dirname "%k")" && ([ -d node_modules ] || npm install) && npm start'
+Terminal=false
+Categories=Science;Education;
